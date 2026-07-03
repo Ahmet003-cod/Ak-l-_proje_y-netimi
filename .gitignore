@@ -1,0 +1,20 @@
+# Hassas Veriler (Secrets)
+.env
+
+# Python Sanal Ortamı
+venv/
+
+# Python Önbellek Dosyaları
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Geçici Yükleme Dosyaları
+temp_uploaded_plan.pdf
+
+# Editör Yapılandırmaları
+.vscode/
+.idea/
+.project
+.pydevproject

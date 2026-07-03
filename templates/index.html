@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Proje Yöneticisi & Takip Paneli</title>
+    <!-- Outfit & Inter Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-robot"></i></div>
+                <div class="logo-text">
+                    <h2>FinManager</h2>
+                    <span>AI Project Manager</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3><i class="fa-solid fa-sliders"></i> KONTROL PANELİ</h3>
+                <div class="simulation-controls card-inner">
+                    <div class="sim-status">
+                        <span>Durum:</span>
+                        <span id="status-badge" class="badge badge-idle">Başlatılmadı</span>
+                    </div>
+                    <div class="btn-group">
+                        <button id="btn-start" class="btn btn-primary"><i class="fa-solid fa-play"></i> Başlat</button>
+                        <button id="btn-pause" class="btn btn-secondary" disabled><i class="fa-solid fa-pause"></i> Duraklat</button>
+                        <button id="btn-reset" class="btn btn-danger" disabled><i class="fa-solid fa-rotate-left"></i> Sıfırla</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3><i class="fa-solid fa-gauge-high"></i> SİMÜLASYON HIZI</h3>
+                <div class="speed-slider-container card-inner">
+                    <input type="range" id="speed-slider" min="1" max="120" value="60" class="slider">
+                    <div class="speed-labels">
+                        <span>1x (Gerçek)</span>
+                        <span id="current-speed">60x (Hızlı)</span>
+                        <span>120x</span>
+                    </div>
+                    <p class="speed-desc">60x hızında 1 saniye, simülasyonda 1 dakikaya eşittir (20 dakikalık plan = 20 saniye).</p>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3><i class="fa-solid fa-file-pdf"></i> PLAN YÜKLE (PDF)</h3>
+                <div id="drop-zone" class="drop-zone card-inner">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <p>PDF Sürükleyin veya Tıklayın</p>
+                    <input type="file" id="pdf-input" accept=".pdf" style="display: none;">
+                </div>
+                <div id="pdf-status" class="pdf-status"></div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3><i class="fa-solid fa-gears"></i> AYARLAR (BİLDİRİM)</h3>
+                <div class="settings-form card-inner">
+                    <div class="form-group">
+                        <label for="comm-channel">İletişim Kanalı</label>
+                        <select id="comm-channel" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background-color: var(--card-bg); color: var(--text-color); margin-bottom: 10px;">
+                            <option value="both">E-Posta & WhatsApp</option>
+                            <option value="email">Sadece E-Posta</option>
+                            <option value="whatsapp">Sadece WhatsApp</option>
+                        </select>
+                    </div>
+                    <div class="accordion">
+                        <div class="accordion-header" id="smtp-toggle">
+                            <span>SMTP Ayarları (Gerçek Mail)</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </div>
+                        <div class="accordion-content id-smtp-fields" style="display: none;">
+                            <div class="form-group">
+                                <label for="smtp-server">SMTP Server</label>
+                                <input type="text" id="smtp-server" placeholder="smtp.gmail.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="smtp-port">SMTP Port</label>
+                                <input type="number" id="smtp-port" placeholder="587">
+                            </div>
+                            <div class="form-group">
+                                <label for="smtp-user">E-posta</label>
+                                <input type="text" id="smtp-user" placeholder="ornek@gmail.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="smtp-pass">Şifre / Uygulama Şifresi</label>
+                                <input type="password" id="smtp-pass">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion" style="margin-top: 10px;">
+                        <div class="accordion-header" id="twilio-toggle">
+                            <span>WhatsApp Ayarları (Twilio)</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </div>
+                        <div class="accordion-content id-twilio-fields" style="display: none;">
+                            <div class="form-group">
+                                <label for="twilio-sid">Twilio Account SID</label>
+                                <input type="text" id="twilio-sid" placeholder="AC...">
+                            </div>
+                            <div class="form-group">
+                                <label for="twilio-token">Twilio Auth Token</label>
+                                <input type="password" id="twilio-token" placeholder="token...">
+                            </div>
+                            <div class="form-group">
+                                <label for="twilio-number">Twilio WhatsApp No</label>
+                                <input type="text" id="twilio-number" placeholder="whatsapp:+14155238886">
+                            </div>
+                        </div>
+                    </div>
+                    <button id="btn-save-config" class="btn btn-save" style="margin-top: 12px;"><i class="fa-solid fa-floppy-disk"></i> Ayarları Kaydet</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="project-title-area">
+                    <h1 id="project-name">FinAjan Proje Planı</h1>
+                    <p id="project-description">Lütfen PDF yükleyin veya simülasyonu başlatın...</p>
+                </div>
+                <div class="time-card">
+                    <div class="time-label">Simüle Edilen Zaman</div>
+                    <div id="sim-time" class="time-value">00.00.0000 00:00</div>
+                    <div class="real-time-indicator">
+                        <span class="pulse-dot"></span>
+                        <span id="elapsed-time">Geçen Süre: 00:00</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Status Cards -->
+            <section class="stats-grid">
+                <div class="stat-card card">
+                    <div class="stat-icon icon-blue"><i class="fa-solid fa-list-check"></i></div>
+                    <div class="stat-info">
+                        <h3>Aktif Görev</h3>
+                        <p id="stat-active-task">-</p>
+                    </div>
+                </div>
+                <div class="stat-card card">
+                    <div class="stat-icon icon-purple"><i class="fa-solid fa-spinner"></i></div>
+                    <div class="stat-info">
+                        <h3>İlerleme</h3>
+                        <p id="stat-progress">0%</p>
+                    </div>
+                </div>
+                <div class="stat-card card">
+                    <div class="stat-icon icon-green"><i class="fa-solid fa-heart"></i></div>
+                    <div class="stat-info">
+                        <h3>Ekip Morali</h3>
+                        <p id="stat-morale">Normal</p>
+                    </div>
+                </div>
+                <div class="stat-card card">
+                    <div class="stat-icon icon-orange"><i class="fa-solid fa-paper-plane"></i></div>
+                    <div class="stat-info">
+                        <h3>Gönderilen Mail</h3>
+                        <p id="stat-emails">0</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Left: Gantt & Team -->
+                <div class="grid-left">
+                    <!-- Task Timeline -->
+                    <div class="timeline-section card">
+                        <h2><i class="fa-solid fa-chart-gantt text-gradient"></i> Proje Görev Çizelgesi</h2>
+                        <div id="tasks-container" class="tasks-list">
+                            <!-- Tasks injected by JS -->
+                            <div class="no-data">Yüklü görev bulunmuyor.</div>
+                        </div>
+                    </div>
+
+                    <!-- Team Members -->
+                    <div class="team-section card">
+                        <h2><i class="fa-solid fa-users text-gradient"></i> Ekip Üyeleri & Durumları</h2>
+                        <div id="team-container" class="team-grid">
+                            <!-- Team members injected by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Terminal & Mail Console -->
+                <div class="grid-right">
+                    <!-- Agent Console (Terminal Log) -->
+                    <div class="terminal-section card">
+                        <h2><i class="fa-solid fa-brain text-gradient"></i> AI Ajanı Çalışma Günlüğü</h2>
+                        <div id="terminal-log" class="terminal-body">
+                            <div class="log-line system-msg">[SİSTEM] AI Proje Yöneticisi başlatılmaya hazır.</div>
+                        </div>
+                    </div>
+
+                    <!-- Simulated Email Box / Reply Console -->
+                    <div class="mail-section card">
+                        <h2><i class="fa-solid fa-envelope-open-text text-gradient"></i> Gelen/Giden Mesajlar & Simülatör</h2>
+                        <div class="mail-tabs">
+                            <button class="tab-btn active" data-tab="sent-mails">Gönderilen Mailler (<span id="sent-mails-count">0</span>)</button>
+                            <button class="tab-btn" data-tab="sent-whatsapps">WhatsApp Mesajları (<span id="sent-whatsapps-count">0</span>)</button>
+                            <button class="tab-btn" data-tab="reply-console">Cevap Gönder (Simülatör)</button>
+                        </div>
+                        
+                        <div class="tab-content" id="sent-mails">
+                            <div id="mails-container" class="mails-list">
+                                <div class="no-data">Gönderilen e-posta bulunmuyor.</div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="sent-whatsapps" style="display: none;">
+                            <div id="whatsapps-container" class="mails-list">
+                                <div class="no-data">Gönderilen WhatsApp mesajı bulunmuyor.</div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="reply-console" style="display: none;">
+                            <div class="reply-form">
+                                <div class="form-group">
+                                    <label for="reply-sender">Yanıtlayacak Ekip Üyesi</label>
+                                    <select id="reply-sender">
+                                        <!-- Injected by JS -->
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Hazır Hızlı Yanıtlar</label>
+                                    <div class="quick-replies">
+                                        <button class="btn btn-mini btn-quick" data-text="Görevi başarıyla tamamladım, kontrol edebilirsiniz.">✅ Görevi Bitirdim</button>
+                                        <button class="btn btn-mini btn-quick" data-text="Kodlama sırasında API entegrasyonunda hata alıyorum, blokajım var.">⚠️ Teknik Sorun Var (Blokaj)</button>
+                                        <button class="btn btn-mini btn-quick" data-text="Çok yoruldum, stres altındayım ama yetiştirmeye çalışıyorum.">😫 Yorgun / Stresli</button>
+                                        <button class="btn btn-mini btn-quick" data-text="Harika gidiyor, motivasyonum çok yüksek, erken bitirebilirim!">🥳 Enerjik & Keyifli</button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reply-text">Yanıt Mesajı (E-posta olarak gönderilecek)</label>
+                                    <textarea id="reply-text" rows="4" placeholder="AI Proje yöneticisine cevap yazın..."></textarea>
+                                </div>
+                                <button id="btn-send-reply" class="btn btn-success"><i class="fa-solid fa-reply"></i> Yanıtı Gönder (Simüle Et)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
